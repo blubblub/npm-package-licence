@@ -31,12 +31,16 @@ async function getMultiSelect (message, choices) {
 
 const getLicenses = (location) => {
     return new Promise((resolve, reject) => {
-        childProcess.exec(`yarn --cwd ${path.relative(__dirname, location.replace('/package.json', ''))} licenses list --json`, (err, stdout, stderr) => {
+        // execFile passes the directory as one argument. A shell would
+        // interpret metacharacters in a sibling project path.
+        const projectDir = path.relative(__dirname, path.dirname(location));
+
+        childProcess.execFile('yarn', ['--cwd', projectDir, 'licenses', 'list', '--json'], (err, stdout) => {
             if (err) {
                 console.log(err);
                 return reject(err);
             }
-            return resolve(stdout)
+            return resolve(stdout);
         });
     });
 };
